@@ -1,0 +1,63 @@
+capture:
+  device_index: 0
+  width: 1920
+  height: 1080
+  fps: 60
+  publish_endpoint: tcp://127.0.0.1:5555
+  jpeg_quality: 80
+
+cv:
+  pitch_detect:
+    ball_hsv_low: [0, 0, 190]
+    ball_hsv_high: [180, 60, 255]
+    min_ball_radius_px: 3
+    max_ball_radius_px: 30
+    release_detect_template: configs/templates/release_windup_end.png
+    release_conf_threshold: 0.85
+  pci:
+    template: configs/templates/pci_circle.png
+    conf_threshold: 0.70
+    hsv_low: [45, 140, 140]
+    hsv_high: [75, 255, 255]
+    min_radius_px: 20
+    max_radius_px: 140
+    search_x_min_frac: 0.35
+    search_x_max_frac: 0.65
+    search_y_min_frac: 0.35
+    search_y_max_frac: 0.75
+    min_green_pixels: 150
+  ball_events_endpoint: tcp://127.0.0.1:5561
+  pci_events_endpoint: tcp://127.0.0.1:5562
+  plate_y_frac: 0.85
+
+batting:
+  swing_mode: auto
+  power_swing_zone_margin_px: 30
+  take_on_ball_count_le: 1
+  max_aim_error_px: 14
+  contact_button: X
+  power_button: A
+  take_frames_before_pitch: 2
+
+pitching:
+  style: classic
+  pitch_menu:
+    - {name: fourseam, button: Y, default_target: high_in}
+    - {name: slider,   button: B, default_target: low_away}
+    - {name: changeup, button: A, default_target: low_middle}
+  pinpoint_gestures_dir: gestures/
+
+titan_two:
+  bridge_endpoint: tcp://127.0.0.1:5556
+  command_timeout_ms: 5
+
+ui:
+  hotkey_arm: F9
+  hotkey_disarm: F10
+  hotkey_abort: F12
+  voice_enabled: false
+
+safety:
+  abort_on_menu_detected: true
+  abort_on_capture_loss_ms: 500
+  online_mode_abort: true

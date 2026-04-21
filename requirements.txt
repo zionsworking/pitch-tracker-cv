@@ -1,0 +1,7 @@
+opencv-python>=4.9
+numpy>=1.26
+scipy>=1.12
+pyzmq>=25
+pyyaml>=6.0
+pydantic>=2
+rich>=13
