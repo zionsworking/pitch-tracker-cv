@@ -1,0 +1,79 @@
+
+#include <titanone.gph>
+#include <xb1.gph>
+
+define MAGIC = 0xAA;
+define CMD_SET = 0x01;
+define CMD_PASS = 0x02;
+define CMD_DISARM = 0xFF;
+
+int8 buf[64];
+int armed = FALSE;
+int last_rx_ms = 0;
+int stale_timeout_ms = 200;
+
+main {
+
+    int n;
+    while ((n = get_uart()) != -1) {
+        buf[0] = n;
+
+        int i = 1;
+        while (i < 64) {
+            int b = get_uart();
+            if (b == -1) break;
+            buf[i] = b;
+            i = i + 1;
+        }
+        if (i < 64) break;
+
+        if (buf[0] != MAGIC) continue;
+        last_rx_ms = get_rtime();
+
+        if (buf[1] == CMD_DISARM) {
+            armed = FALSE;
+        } else if (buf[1] == CMD_SET) {
+            armed = TRUE;
+
+            set_val(XB1_LX, buf[2]);
+            set_val(XB1_LY, buf[3]);
+            set_val(XB1_RX, buf[4]);
+            set_val(XB1_RY, buf[5]);
+
+            if (buf[6] & 0x01) set_val(XB1_A, 100);     else set_val(XB1_A, 0);
+            if (buf[6] & 0x02) set_val(XB1_B, 100);     else set_val(XB1_B, 0);
+            if (buf[6] & 0x04) set_val(XB1_X, 100);     else set_val(XB1_X, 0);
+            if (buf[6] & 0x08) set_val(XB1_Y, 100);     else set_val(XB1_Y, 0);
+            if (buf[6] & 0x10) set_val(XB1_LB, 100);    else set_val(XB1_LB, 0);
+            if (buf[6] & 0x20) set_val(XB1_RB, 100);    else set_val(XB1_RB, 0);
+            if (buf[6] & 0x40) set_val(XB1_VIEW, 100);  else set_val(XB1_VIEW, 0);
+            if (buf[6] & 0x80) set_val(XB1_MENU, 100); else set_val(XB1_MENU, 0);
+
+            if (buf[7] & 0x01) set_val(XB1_LS, 100); else set_val(XB1_LS, 0);
+            if (buf[7] & 0x02) set_val(XB1_RS, 100); else set_val(XB1_RS, 0);
+            if (buf[7] & 0x04) set_val(XB1_UP, 100);    else set_val(XB1_UP, 0);
+            if (buf[7] & 0x08) set_val(XB1_DOWN, 100);  else set_val(XB1_DOWN, 0);
+            if (buf[7] & 0x10) set_val(XB1_LEFT, 100);  else set_val(XB1_LEFT, 0);
+            if (buf[7] & 0x20) set_val(XB1_RIGHT, 100); else set_val(XB1_RIGHT, 0);
+
+            set_val(XB1_LT, buf[8]);
+            set_val(XB1_RT, buf[9]);
+        }
+    }
+
+    if (armed && (get_rtime() - last_rx_ms) > stale_timeout_ms) {
+        armed = FALSE;
+    }
+    if (!armed) {
+        set_val(XB1_LX, 0); set_val(XB1_LY, 0);
+        set_val(XB1_RX, 0); set_val(XB1_RY, 0);
+        set_val(XB1_A, 0);  set_val(XB1_B, 0);
+        set_val(XB1_X, 0);  set_val(XB1_Y, 0);
+        set_val(XB1_LB, 0); set_val(XB1_RB, 0);
+        set_val(XB1_LT, 0); set_val(XB1_RT, 0);
+        set_val(XB1_LS, 0); set_val(XB1_RS, 0);
+        set_val(XB1_UP, 0); set_val(XB1_DOWN, 0);
+        set_val(XB1_LEFT, 0); set_val(XB1_RIGHT, 0);
+        set_val(XB1_VIEW, 0); set_val(XB1_MENU, 0);
+    }
+}
