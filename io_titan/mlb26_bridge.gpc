@@ -1,0 +1,39 @@
+
+#pragma METAINFO("pitch-tracker-cv", 2, 3, "pitch-tracker-cv")
+
+#include <titanone.gph>
+
+fix32 aim_stick_x = 0.0;
+fix32 aim_stick_y = 0.0;
+int16 armed = 0;
+int16 press_contact = 0;
+int16 press_power = 0;
+
+main {
+    if (gcv_ready()) {
+        gcv_read(0,  &aim_stick_x);
+        gcv_read(4,  &aim_stick_y);
+        gcv_read(8,  &armed);
+        gcv_read(12, &press_contact);
+        gcv_read(14, &press_power);
+    }
+
+    if (get_val(XB1_LB) && armed != 0) {
+        fix32 lx = (fix32)get_val(XB1_LX) + aim_stick_x;
+        fix32 ly = (fix32)get_val(XB1_LY) + aim_stick_y;
+
+        if (lx >  100.0) lx =  100.0;
+        if (lx < -100.0) lx = -100.0;
+        if (ly >  100.0) ly =  100.0;
+        if (ly < -100.0) ly = -100.0;
+
+        set_val(XB1_LX, lx);
+        set_val(XB1_LY, ly);
+
+        if (press_contact != 0) {
+            set_val(XB1_B, 100);
+            set_val(XB1_A, 100);
+        }
+        if (press_power != 0) set_val(XB1_X, 100);
+    }
+}
